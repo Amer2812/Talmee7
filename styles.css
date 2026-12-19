@@ -1008,7 +1008,7 @@ select:focus-visible {
 
 .question-progress-bar {
   display: flex;
-  gap: 5px;
+  gap: 3px;
   margin-bottom: 12px;
 }
 

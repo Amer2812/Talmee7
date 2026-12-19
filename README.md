@@ -17,10 +17,10 @@ To install it as an Android app:
 
 - **Android-First Installable PWA**: Real `manifest.webmanifest`, adaptive maskable PNG app icons (`192x192` & `512x512`), offline-first Service Worker (`sw.js`), home-screen quick shortcuts, and zero external CSS runtime dependencies.
 - **Tactile Arabian-Inspired UI**: Warm ceramic parchment Light Theme & **Night Majlis (مجلس الليل)** Dark Theme with matching Android status-bar `theme-color`, smooth bottom sheets, and micro-animations.
-- **60 Curated Arabic Questions**: 6 categories (دول ومعالم، الأنبياء والرسل، الصحابة، حيوانات، اختراعات وعلوم، أكلات ومشروبات) across 3 progressive levels, plus full support for adding & managing your own custom questions offline.
+- **360 Curated Arabic Questions**: 6 categories (دول ومعالم، الأنبياء والرسل، الصحابة، حيوانات، اختراعات وعلوم، أكلات ومشروبات) × **60 questions each** split evenly across 3 levels (20 Easy, 20 Medium, 20 Hard), plus full support for adding & managing your own custom questions offline.
 - **Multiple Play Modes**:
   - **تحدي سريع (Quick Challenge)**: Instant 6-question shuffled mix across all categories.
-  - **رحلة المستويات (Solo Levels)**: Unlock levels as you earn points (`4 → 3 → 2 → 1` hint scoring).
+  - **رحلة المستويات (Solo Levels)**: Unlock levels as you earn points (`4 → 3 → 2 → 1` hint scoring), automatically prioritizing unsolved questions first.
   - **التحدي العائلي (Family Challenge)**: Up to 6 teams with pass-the-phone handoff cards, live turn tracker, and a Winner Celebration Podium.
 - **Sensory Polish**: Synthesized Web Audio sound effects, Android tactile haptic feedback (`navigator.vibrate`), win streak tracker, floating `+4` score popups, confetti bursts, and an optional 30-second countdown ring timer.
 
@@ -28,7 +28,8 @@ To install it as an Android app:
 
 - `index.html` — Semantic RTL mobile PWA shell and bottom-sheet modals
 - `styles.css` — Offline-ready Vanilla CSS tactile design system (Light + Night Majlis themes)
-- `questions.js` — Curated 60-question Arabic bank across 6 categories & 3 levels
+- `data/*.js` — Modular 60-question Arabic banks per category (`countries`, `prophets`, `companions`, `animals`, `science`, `food`)
+- `questions.js` — Question bank aggregator (360 curated questions across 6 categories & 3 levels)
 - `app.js` — Game engine, Service Worker registration, install prompt flow, haptics, timer & persistence
 - `manifest.webmanifest` — Web App Manifest for Android standalone installation & shortcuts
 - `sw.js` — Offline-first Service Worker cache

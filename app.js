@@ -529,10 +529,16 @@
       state.teams.forEach((t) => (t.score = 0));
       state.currentTeamIdx = 0;
     }
+    const stats = getCatLevelStats(catId, level);
+    const solvedSet = new Set(stats.solvedIds);
+    const orderedQs = [
+      ...shuffle(qs.filter((q) => !solvedSet.has(q.id))),
+      ...shuffle(qs.filter((q) => solvedSet.has(q.id)))
+    ];
     state.isQuickRound = false;
     state.activeCat = catId;
     state.activeLevel = level;
-    state.queue = prepareQueue(shuffle(qs));
+    state.queue = prepareQueue(orderedQs);
     state.results = new Array(qs.length).fill(null);
     state.currentIndex = 0;
     state.revealedHints = 1;

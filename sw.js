@@ -2,11 +2,17 @@
    تلميح (Talmee7) — Offline-First Service Worker for Android PWA
    ========================================================================== */
 
-const CACHE_NAME = 'talmee7-pwa-v2';
+const CACHE_NAME = 'talmee7-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './data/countries.js',
+  './data/prophets.js',
+  './data/companions.js',
+  './data/animals.js',
+  './data/science.js',
+  './data/food.js',
   './questions.js',
   './app.js',
   './manifest.webmanifest',
