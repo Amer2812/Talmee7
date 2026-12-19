@@ -1,27 +1,35 @@
-# تلميح (Talmee7)
+# تلميح (Talmee7) — لعبة التلميحات العائلية
 
-**تلميح | لعبة التلميحات العائلية** — An Arabic family hints guessing game built as a single-file Progressive Web App (PWA).
+**تلميح** is an installable Android Progressive Web App (PWA) Arabic family hints guessing game — built to feel like a native mobile app, work **100% offline**, and shine in both daytime and evening family gatherings.
 
-## Features
+## Play & Install on Android
 
-- Multiple categories and difficulty levels with progressive 4-hint scoring
-- Multiple-choice and host/family play modes
-- Custom question creation saved locally (`localStorage`)
-- Score and progress tracking across categories
-- Built-in sound effects toggle and mobile PWA install support
+Once GitHub Pages is enabled, open the live HTTPS link on your Android phone in **Google Chrome** (or Samsung Internet):
 
-## Running Locally
+- **Live App:** https://amer2812.github.io/Talmee7/
 
-Open `index.html` directly in any modern web browser, or serve the folder locally:
+To install it as an Android app:
+1. Open the link in **Google Chrome** on Android.
+2. Tap the **"تثبيت" (Install)** button in the app bar or Chrome's **"Install App"** prompt.
+3. Launch **تلميح** from your Android home screen in full-screen standalone mode — even with no internet connection!
 
-```bash
-python3 -m http.server 8000
-```
+## Highlights
 
-Then visit `http://localhost:8000`.
+- **Android-First Installable PWA**: Real `manifest.webmanifest`, adaptive maskable PNG app icons (`192x192` & `512x512`), offline-first Service Worker (`sw.js`), home-screen quick shortcuts, and zero external CSS runtime dependencies.
+- **Tactile Arabian-Inspired UI**: Warm ceramic parchment Light Theme & **Night Majlis (مجلس الليل)** Dark Theme with matching Android status-bar `theme-color`, smooth bottom sheets, and micro-animations.
+- **60 Curated Arabic Questions**: 6 categories (دول ومعالم، الأنبياء والرسل، الصحابة، حيوانات، اختراعات وعلوم، أكلات ومشروبات) across 3 progressive levels, plus full support for adding & managing your own custom questions offline.
+- **Multiple Play Modes**:
+  - **تحدي سريع (Quick Challenge)**: Instant 6-question shuffled mix across all categories.
+  - **رحلة المستويات (Solo Levels)**: Unlock levels as you earn points (`4 → 3 → 2 → 1` hint scoring).
+  - **التحدي العائلي (Family Challenge)**: Up to 6 teams with pass-the-phone handoff cards, live turn tracker, and a Winner Celebration Podium.
+- **Sensory Polish**: Synthesized Web Audio sound effects, Android tactile haptic feedback (`navigator.vibrate`), win streak tracker, floating `+4` score popups, confetti bursts, and an optional 30-second countdown ring timer.
 
-## Deploying on GitHub Pages
+## Project Structure
 
-1. Open **Settings → Pages** in this repository.
-2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Select the **`main`** branch and **`/ (root)`** folder, then click **Save**.
+- `index.html` — Semantic RTL mobile PWA shell and bottom-sheet modals
+- `styles.css` — Offline-ready Vanilla CSS tactile design system (Light + Night Majlis themes)
+- `questions.js` — Curated 60-question Arabic bank across 6 categories & 3 levels
+- `app.js` — Game engine, Service Worker registration, install prompt flow, haptics, timer & persistence
+- `manifest.webmanifest` — Web App Manifest for Android standalone installation & shortcuts
+- `sw.js` — Offline-first Service Worker cache
+- `icons/` — Custom Android PNG icons (`192`, `512`, `maskable`, `apple-touch-icon`, `favicon`)

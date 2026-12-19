@@ -2,1349 +2,251 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="تلميح — لعبة تلميحات عربية عائلية ممتعة بنظام 4 تلميحات و3 مستويات لكل فئة، قابلة للتثبيت كتطبيق أندرويد وتعمل بدون إنترنت." />
+  <meta name="theme-color" id="meta-theme-color" content="#0b5c55" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="تلميح" />
   <title>تلميح | لعبة التلميحات العائلية</title>
 
-  <!-- Inline Web App Manifest for Android PWA Install -->
-  <link id="pwa-manifest" rel="manifest" href="" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 
-  <!-- Google Font: Tajawal (Clean, modern Arabic UI font) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <!-- Arabic UI Typography with graceful offline system fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Tajawal', 'system-ui', 'sans-serif'] },
-          colors: {
-            brand: {
-              50: '#f0fdfa',
-              100: '#ccfbf1',
-              500: '#14b8a6',
-              600: '#0d9488',
-              700: '#0f766e',
-              800: '#115e59',
-              900: '#134e4a',
-            },
-            cream: '#faf7f2',
-            amber暖: '#d97706',
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    * { -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: 'Tajawal', sans-serif;
-      background-color: #faf7f2;
-      color: #1e293b;
-      overflow-x: hidden;
-    }
-    .hint-enter {
-      animation: slideFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    @keyframes slideFadeIn {
-      from { opacity: 0; transform: translateY(12px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .pulse-win {
-      animation: pulseWin 0.55s ease-in-out;
-    }
-    @keyframes pulseWin {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.03); }
-    }
-    .confetti-piece {
-      position: fixed;
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      z-index: 9999;
-      pointer-events: none;
-      animation: confettiFall 1.6s ease-out forwards;
-    }
-    @keyframes confettiFall {
-      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-      100% { transform: translateY(85vh) rotate(720deg); opacity: 0; }
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.96);
-      box-shadow: 0 10px 30px -10px rgba(15, 118, 110, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.04);
-    }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+  <link rel="stylesheet" href="./styles.css" />
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Top App Bar -->
-  <header class="sticky top-0 z-40 bg-brand-700 text-white shadow-md">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
-        <div class="w-10 h-10 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/20 shadow-inner">
-          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M9.663 17h4.673M12 3a6 6 0 00-3.815 10.625c.54.45.815 1.11.815 1.815V16a1 1 0 001 1h4a1 1 0 001-1v-.56c0-.705.275-1.365.815-1.815A6 6 0 0012 3z"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold leading-tight tracking-tight">تلميح</h1>
-          <p class="text-[11px] text-teal-100 font-medium">لعبة التلميحات العائلية</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5">
-        <!-- Sound Toggle -->
-        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition" title="تشغيل/كتم الصوت">
-          <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
-          </svg>
-          <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
-          </svg>
+<body>
+  <div class="app-shell">
+    <!-- Top Android App Bar -->
+    <header class="app-header">
+      <div class="header-inner">
+        <button id="btn-brand-home" class="brand-btn" type="button" aria-label="العودة للرئيسية">
+          <div class="brand-icon">
+            <img src="./icons/icon-192.png" alt="شعار تطبيق تلميح" width="42" height="42" />
+          </div>
+          <div>
+            <h1 class="brand-title">تلميح</h1>
+            <p class="brand-sub">لعبة التلميحات العائلية</p>
+          </div>
         </button>
 
-        <!-- Install PWA Guide -->
-        <button onclick="openModal('modal-install')" class="px-3 py-2 rounded-xl bg-amber-400 text-teal-950 font-bold text-xs flex items-center gap-1 hover:bg-amber-300 active:scale-95 transition shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+        <div class="header-actions">
+          <button id="btn-theme" class="icon-btn" type="button" aria-label="تبديل الوضع الليلي" title="الوضع الليلي / النهاري">
+            <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg id="icon-sun" class="sr-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+
+          <button id="btn-sound" class="icon-btn" type="button" aria-label="تشغيل أو كتم الصوت" title="الصوت">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="sr-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+
+          <button id="btn-header-install" class="install-chip" type="button" aria-label="تثبيت التطبيق على أندرويد">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>تثبيت</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic View -->
+    <main id="app" class="app-main" aria-live="polite"></main>
+
+    <!-- Native-Style Android Bottom Dock -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <div class="bottom-nav-inner">
+        <button id="nav-home" class="nav-item active" data-nav="home" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
           </svg>
-          <span>تثبيت</span>
+          <span>الرئيسية</span>
+        </button>
+
+        <button id="nav-quick" class="nav-item" data-nav="quick" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>تحدي سريع</span>
+        </button>
+
+        <button id="nav-add" class="nav-item" data-nav="add" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="8" x2="12" y2="16"/>
+            <line x1="8" y1="12" x2="16" y2="12"/>
+          </svg>
+          <span>إضافة سؤال</span>
+        </button>
+
+        <button id="nav-scores" class="nav-item" data-nav="scores" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 20V10"/>
+            <path d="M12 20V4"/>
+            <path d="M6 20v-6"/>
+          </svg>
+          <span>التقدم</span>
         </button>
       </div>
-    </div>
-  </header>
+    </nav>
+  </div>
 
-  <!-- Main Container -->
-  <main id="app" class="flex-1 max-w-lg w-full mx-auto px-4 py-5 pb-24">
-    <!-- Dynamic Views Render Here -->
-  </main>
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Bottom Floating Navigation Bar -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-lg">
-    <div class="max-w-lg mx-auto px-3 py-2 flex items-center justify-around">
-      <button onclick="goHome()" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-brand-700 font-bold text-xs transition" data-nav="home">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/>
-        </svg>
-        <span>الرئيسية</span>
-      </button>
-      <button onclick="openAddQuestionModal()" class="flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-700 font-bold text-xs transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-        <span>إضافة سؤال</span>
-      </button>
-      <button onclick="showScoreboardView()" class="nav-btn flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-600 hover:text-brand-700 font-bold text-xs transition" data-nav="scores">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-        </svg>
-        <span>التقدم</span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- Toast / Message Box (Replaces alert) -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 max-w-[90vw] text-center"></div>
-
-  <!-- Modal: Install PWA on Android -->
-  <div id="modal-install" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl hint-enter">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center font-black">📱</div>
-          <h3 class="text-lg font-extrabold text-slate-800">تثبيت التطبيق على أندرويد</h3>
-        </div>
-        <button onclick="closeModal('modal-install')" class="p-2 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200">✕</button>
+  <!-- Bottom Sheet: Install Android App -->
+  <div id="modal-install" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-sheet-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="install-sheet-title" class="sheet-title">تثبيت تطبيق تلميح على أندرويد</h2>
+        <button class="close-btn" type="button" data-close-modal="modal-install" aria-label="إغلاق">✕</button>
       </div>
-      <p class="text-sm text-slate-600 mb-4 leading-relaxed">
-        يمكنك تثبيت لعبة <strong>تلميح</strong> على شاشة هاتفك الرئيسية لتعمل كتطبيق مستقل وبسرعة فائقة حتى بدون اتصال بالإنترنت بعد التحميل:
+
+      <p style="font-size:0.84rem;color:var(--ink-secondary);margin:0 0 14px;">
+        ثبّت <strong>تلميح</strong> كتطبيق حقيقي على شاشة هاتفك الرئيسية لتجربة ملء الشاشة وسرعة فائقة وعمل كامل <strong>بدون إنترنت</strong>.
       </p>
-      <ol class="space-y-3 text-sm text-slate-700 mb-5">
-        <li class="flex items-start gap-3 bg-brand-50/70 p-3 rounded-2xl">
-          <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
-          <span>افتح هذه الصفحة في متصفح <strong>Google Chrome</strong> على هاتف الأندرويد.</span>
+
+      <button id="btn-native-install" class="btn-gold full-width" type="button" style="display:none;margin-bottom:14px;">
+        ⚡ تثبيت التطبيق مباشرة الآن
+      </button>
+
+      <ol class="install-steps">
+        <li class="install-step">
+          <span class="step-num">1</span>
+          <span>افتح رابط اللعبة عبر متصفح <strong>Google Chrome</strong> (أو Samsung Internet) على هاتفك الأندرويد.</span>
         </li>
-        <li class="flex items-start gap-3 bg-brand-50/70 p-3 rounded-2xl">
-          <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
-          <span>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> في أعلى يسار أو يمين المتصفح.</span>
+        <li class="install-step">
+          <span class="step-num">2</span>
+          <span>اضغط على قائمة النقاط الثلاث <strong>(⋮)</strong> في أعلى المتصفح.</span>
         </li>
-        <li class="flex items-start gap-3 bg-brand-50/70 p-3 rounded-2xl">
-          <span class="w-6 h-6 rounded-full bg-brand-700 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
-          <span>اختر <strong>"إضافة إلى الشاشة الرئيسية"</strong> أو <strong>"تثبيت التطبيق" (Install App)</strong>.</span>
+        <li class="install-step">
+          <span class="step-num">3</span>
+          <span>اختر <strong>"تثبيت التطبيق" (Install App)</strong> أو <strong>"إضافة إلى الشاشة الرئيسية"</strong> ثم اضغط تثبيت.</span>
         </li>
       </ol>
-      <button id="btn-native-install" onclick="triggerNativeInstall()" class="hidden w-full mb-2 py-3 rounded-2xl bg-amber-400 text-teal-950 font-extrabold text-sm shadow hover:bg-amber-300 transition">
-        تثبيت مباشر الآن
-      </button>
-      <button onclick="closeModal('modal-install')" class="w-full py-3 rounded-2xl bg-brand-700 text-white font-bold text-sm hover:bg-brand-800 transition">
-        فهمت، شكراً
-      </button>
+
+      <button class="btn-primary full-width" type="button" data-close-modal="modal-install">حسناً، فهمت</button>
     </div>
   </div>
 
-  <!-- Modal: Add Custom Question (to expand up to 60 per category) -->
-  <div id="modal-add-q" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl hint-enter my-6">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-slate-800">إضافة سؤال جديد</h3>
-        <button onclick="closeModal('modal-add-q')" class="p-2 rounded-xl bg-slate-100 text-slate-500">✕</button>
+  <!-- Bottom Sheet: Add Custom Question -->
+  <div id="modal-add-q" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-q-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="add-q-title" class="sheet-title">إضافة سؤال جديد</h2>
+        <button class="close-btn" type="button" data-close-modal="modal-add-q" aria-label="إغلاق">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-3">أضف أسئلتك الخاصة للوصول إلى 60 سؤالاً في كل فئة (20 لكل مستوى). تُحفظ محلياً في جهازك.</p>
+      <p style="font-size:0.78rem;color:var(--ink-muted);margin:0 0 12px;">
+        صمّم أسئلتك العائلية الخاصة وتُحفظ مباشرة في جهازك لتعمل حتى بدون إنترنت.
+      </p>
 
-      <form id="form-add-q" onsubmit="handleSaveCustomQuestion(event)" class="space-y-3 text-sm">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">الفئة</label>
-            <select id="aq-cat" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500"></select>
+      <form id="form-add-q">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="aq-cat">الفئة</label>
+            <select id="aq-cat" class="input"></select>
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">المستوى</label>
-            <select id="aq-lvl" class="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+          <div class="field">
+            <label for="aq-lvl">المستوى</label>
+            <select id="aq-lvl" class="input">
               <option value="1">المستوى 1 (سهل)</option>
               <option value="2">المستوى 2 (متوسط)</option>
               <option value="3">المستوى 3 (صعب)</option>
             </select>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">التلميح 1 (4 نقاط - الأصعب)</label>
-          <input id="aq-h1" required placeholder="مثال: توجد فيها مدينة كانت عاصمة لثلاث إمبراطوريات..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+
+        <div class="field">
+          <label for="aq-h1">التلميح 1 (4 نقاط — الأصعب)</label>
+          <input id="aq-h1" class="input" required placeholder="معلومة دقيقة تبدأ بها الجولة..." />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">التلميح 2 (3 نقاط)</label>
-          <input id="aq-h2" required placeholder="التلميح الثاني..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="field">
+          <label for="aq-h2">التلميح 2 (3 نقاط)</label>
+          <input id="aq-h2" class="input" required placeholder="التلميح الثاني..." />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">التلميح 3 (2 نقطتان)</label>
-          <input id="aq-h3" required placeholder="التلميح الثالث..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="field">
+          <label for="aq-h3">التلميح 3 (نقطتان)</label>
+          <input id="aq-h3" class="input" required placeholder="التلميح الثالث..." />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">التلميح 4 (1 نقطة - الأسهل)</label>
-          <input id="aq-h4" required placeholder="التلميح الرابع والأوضح..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="field">
+          <label for="aq-h4">التلميح 4 (نقطة واحدة — الأوضح)</label>
+          <input id="aq-h4" class="input" required placeholder="أوضح تلميح..." />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">الإجابة الصحيحة</label>
-          <input id="aq-ans" required placeholder="مثال: تركيا" class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="field">
+          <label for="aq-ans">الإجابة الصحيحة</label>
+          <input id="aq-ans" class="input" required placeholder="مثال: الدرعية" />
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">معلومة إضافية (اختياري)</label>
-          <input id="aq-fact" placeholder="حقيقة ممتعة تظهر بعد الإجابة..." class="w-full p-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        <div class="field">
+          <label for="aq-opts">خيارات إضافية خاطئة مفصولة بفاصلة (اختياري لوضع الخيارات)</label>
+          <input id="aq-opts" class="input" placeholder="مثال: العلا، جدة، أبها" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-brand-700 text-white font-extrabold hover:bg-brand-800 transition shadow">
-          حفظ السؤال في الفئة
-        </button>
+        <div class="field">
+          <label for="aq-fact">معلومة ممتعة بعد الإجابة (اختياري)</label>
+          <input id="aq-fact" class="input" placeholder="حقيقة قصيرة تظهر للاعبين..." />
+        </div>
+
+        <button type="submit" class="btn-primary full-width">حفظ السؤال في الفئة</button>
       </form>
     </div>
   </div>
 
-  <!-- Modal: Family Mode Setup -->
-  <div id="modal-family" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl hint-enter">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-slate-800">إعداد التحدي العائلي</h3>
-        <button onclick="closeModal('modal-family')" class="p-2 rounded-xl bg-slate-100 text-slate-500">✕</button>
+  <!-- Bottom Sheet: Family Mode Setup -->
+  <div id="modal-family" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="family-title">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="family-title" class="sheet-title">إعداد التحدي العائلي</h2>
+        <button class="close-btn" type="button" data-close-modal="modal-family" aria-label="إغلاق">✕</button>
       </div>
-      <p class="text-xs text-slate-500 mb-3">أضف أسماء الفرق أو اللاعبين لتبادل الأدوار في قراءة التلميحات واحتساب النقاط تلقائياً:</p>
-      <div id="family-teams-inputs" class="space-y-2 mb-3"></div>
-      <button onclick="addFamilyTeamInput()" class="w-full py-2 mb-4 rounded-xl border-2 border-dashed border-brand-300 text-brand-700 font-bold text-xs hover:bg-brand-50 transition">
+      <p style="font-size:0.8rem;color:var(--ink-secondary);margin:0 0 12px;">
+        أضف أسماء الفرق أو اللاعبين لتبادل الأدوار في قراءة التلميحات واحتساب النقاط تلقائياً مع منصة التتويج:
+      </p>
+
+      <div id="family-teams-inputs"></div>
+
+      <button id="btn-add-team" class="dashed-btn" type="button" style="margin-top:4px;margin-bottom:14px;padding:11px;">
         + إضافة فريق / لاعب آخر
       </button>
-      <button onclick="confirmFamilyMode()" class="w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold text-sm hover:bg-amber-600 transition shadow">
-        ابدأ التحدي العائلي
+
+      <button id="btn-confirm-family" class="btn-gold full-width" type="button">
+        🏆 ابدأ التحدي العائلي
       </button>
     </div>
   </div>
 
-  <script>
-    /*************************************************************************
-     * 1. PWA Manifest (Inline Data URI) & Service Worker Registration Stub
-     *************************************************************************/
-    (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#0f766e"/><circle cx="96" cy="84" r="44" fill="#fbbf24" opacity="0.2"/><path d="M96 42a38 38 0 00-24 67c3.5 3 5.5 7 5.5 11.5V126a6 6 0 006 6h25a6 6 0 006-6v-5.5c0-4.5 2-8.5 5.5-11.5A38 38 0 0096 42z" fill="#fbbf24"/><rect x="82" y="138" width="28" height="8" rx="4" fill="#ffffff"/><rect x="86" y="150" width="20" height="7" rx="3.5" fill="#ccfbf1"/></svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
-      const manifest = {
-        name: "تلميح - لعبة التلميحات العائلية",
-        short_name: "تلميح",
-        description: "لعبة تلميحات ذكية للعائلة والأصدقاء بنظام 4 تلميحات و3 مستويات لكل فئة",
-        start_url: ".",
-        display: "standalone",
-        orientation: "portrait",
-        background_color: "#faf7f2",
-        theme_color: "#0f766e",
-        dir: "rtl",
-        lang: "ar",
-        icons: [
-          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      };
-      const manifestLink = document.getElementById('pwa-manifest');
-      manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-    })();
-
-    let deferredInstallPrompt = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('btn-native-install');
-      if (btn) btn.classList.remove('hidden');
-    });
-
-    function triggerNativeInstall() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.finally(() => {
-        deferredInstallPrompt = null;
-        closeModal('modal-install');
-      });
-    }
-
-    /*************************************************************************
-     * 2. Web Audio API Sound Effects
-     *************************************************************************/
-    let audioCtx = null;
-    let soundEnabled = JSON.parse(localStorage.getItem('talmeeh_sound') ?? 'true');
-
-    function ensureAudio() {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        if (AudioContext) audioCtx = new AudioContext();
-      }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    function playTone(freq, duration = 0.12, type = 'sine', vol = 0.12, delay = 0) {
-      if (!soundEnabled) return;
-      try {
-        ensureAudio();
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(audioCtx.currentTime + delay);
-        osc.stop(audioCtx.currentTime + delay + duration);
-      } catch (e) {}
-    }
-
-    function sfxTap() { playTone(520, 0.06, 'sine', 0.07); }
-    function sfxHint() { playTone(440, 0.08, 'triangle', 0.09); playTone(587, 0.12, 'triangle', 0.08, 0.06); }
-    function sfxCorrect() {
-      playTone(523.25, 0.12, 'sine', 0.12, 0);
-      playTone(659.25, 0.12, 'sine', 0.12, 0.08);
-      playTone(783.99, 0.25, 'sine', 0.14, 0.16);
-    }
-    function sfxWrong() {
-      playTone(260, 0.16, 'sawtooth', 0.06, 0);
-      playTone(200, 0.24, 'sawtooth', 0.06, 0.12);
-    }
-
-    function toggleSound() {
-      soundEnabled = !soundEnabled;
-      localStorage.setItem('talmeeh_sound', JSON.stringify(soundEnabled));
-      updateSoundIcon();
-      if (soundEnabled) sfxTap();
-      showToast(soundEnabled ? 'تم تشغيل المؤثرات الصوتية' : 'تم كتم الصوت');
-    }
-
-    function updateSoundIcon() {
-      document.getElementById('icon-sound-on').classList.toggle('hidden', !soundEnabled);
-      document.getElementById('icon-sound-off').classList.toggle('hidden', soundEnabled);
-    }
-
-    /*************************************************************************
-     * 3. Categories & Rich Curated Question Bank (6 Categories x 3 Levels)
-     *************************************************************************/
-    const LEVEL_META = {
-      1: { name: 'المستوى 1: سهل', short: 'سهل', badge: 'bg-emerald-100 text-emerald-800', target: 20, unlockPts: 0 },
-      2: { name: 'المستوى 2: متوسط', short: 'متوسط', badge: 'bg-amber-100 text-amber-800', target: 20, unlockPts: 6 },
-      3: { name: 'المستوى 3: صعب', short: 'صعب', badge: 'bg-rose-100 text-rose-800', target: 20, unlockPts: 6 }
-    };
-
-    const CATEGORIES = [
-      { id: 'countries', name: 'دول ومعالم', icon: '🌍', color: 'from-teal-600 to-cyan-700', light: 'bg-teal-50 text-teal-800 border-teal-200' },
-      { id: 'prophets', name: 'الأنبياء والرسل', icon: '🕌', color: 'from-emerald-700 to-teal-800', light: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-      { id: 'companions', name: 'الصحابة', icon: '⚔️', color: 'from-amber-600 to-orange-700', light: 'bg-amber-50 text-amber-800 border-amber-200' },
-      { id: 'animals', name: 'حيوانات', icon: '🦁', color: 'from-orange-500 to-amber-600', light: 'bg-orange-50 text-orange-800 border-orange-200' },
-      { id: 'science', name: 'اختراعات وعلوم', icon: '💡', color: 'from-indigo-600 to-blue-700', light: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
-      { id: 'food', name: 'أكلات ومشروبات', icon: '🍽️', color: 'from-rose-500 to-pink-600', light: 'bg-rose-50 text-rose-800 border-rose-200' }
-    ];
-
-    const BASE_QUESTIONS = [
-      // --- COUNTRIES ---
-      {
-        id: 'c1-1', cat: 'countries', level: 1,
-        hints: [
-          'توجد فيها مدينة كانت عاصمة لثلاث إمبراطوريات كبرى عبر التاريخ.',
-          'تتوسط أراضيها قارتين هما آسيا وأوروبا.',
-          'يشتهر مطبخها بالبقلاوة والقهوة والأسواق الشعبية المسقوفة.',
-          'عاصمتها أنقرة، وأشهر مدنها إسطنبول.'
-        ],
-        answer: 'تركيا',
-        options: ['تركيا', 'اليونان', 'إيطاليا', 'مصر'],
-        fact: 'مدينة إسطنبول هي المدينة الوحيدة في العالم التي تقع فعلياً في قارتين مختلفتين.'
-      },
-      {
-        id: 'c1-2', cat: 'countries', level: 1,
-        hints: [
-          'تضم أكثر من 6,800 جزيرة في شرق آسيا.',
-          'يُطلق عليها لقب "أرض الشمس المشرقة".',
-          'تشتهر بالقطارات فائقة السرعة (شينكانسن) وأزهار الكرز.',
-          'عاصمتها طوكيو، وعملتها الين.'
-        ],
-        answer: 'اليابان',
-        options: ['كوريا الجنوبية', 'اليابان', 'الصين', 'الفلبين'],
-        fact: 'تقع في اليابان أقدم شركة عاملة في العالم وهي شركة بناء تأسست عام 578 ميلادي.'
-      },
-      {
-        id: 'c1-3', cat: 'countries', level: 1,
-        hints: [
-          'يمر عبرها أطول نهر في القارة الأفريقية.',
-          'تضم إحدى عجائب الدنيا السبع القديمة التي لا تزال قائمة.',
-          'عُرفت قديماً باسم "هبة النيل".',
-          'عاصمتها القاهرة، وتشتهر بالأهرامات.'
-        ],
-        answer: 'مصر',
-        options: ['السودان', 'مصر', 'المغرب', 'الأردن'],
-        fact: 'الهرم الأكبر في الجيزة بُني قبل أكثر من 4,500 عام.'
-      },
-      {
-        id: 'c2-1', cat: 'countries', level: 2,
-        hints: [
-          'تُعرف بأرض الألف بحيرة، وتغطي الغابات نحو 75% من مساحتها.',
-          'تُصنّف باستمرار من أسعد دول العالم وفق تقارير الأمم المتحدة.',
-          'تشتهر بثقافة "الساونا" وبظاهرة الشفق القطبي في شمالها.',
-          'عاصمتها هلسنكي، وتقع في شمال أوروبا.'
-        ],
-        answer: 'فنلندا',
-        options: ['السويد', 'النرويج', 'فنلندا', 'آيسلندا'],
-        fact: 'يوجد في فنلندا أكثر من 3 ملايين ساونا لعدد سكان يبلغ 5.5 مليون نسمة.'
-      },
-      {
-        id: 'c2-2', cat: 'countries', level: 2,
-        hints: [
-          'تحتضن مدينة أثرية وردية منحوتة بالكامل في الصخر.',
-          'تضم أخفض نقطة على سطح الأرض وهي البحر الميت.',
-          'يحدها من الشمال سوريا ومن الشرق العراق ومن الجنوب السعودية.',
-          'عاصمتها عمّان، وأشهر معالمها البتراء.'
-        ],
-        answer: 'الأردن',
-        options: ['الأردن', 'فلسطين', 'لبنان', 'العراق'],
-        fact: 'مدينة البتراء اختيرت كإحدى عجائب الدنيا السبع الجديدة عام 2007.'
-      },
-      {
-        id: 'c3-1', cat: 'countries', level: 3,
-        hints: [
-          'تُعد الدولة الوحيدة في العالم التي يتخذ علمها شكلاً غير مستطيل.',
-          'تضم أعلى قمة جبلية على وجه الأرض فوق مستوى سطح البحر.',
-          'تقع بين عملاقين آسيويين هما الصين والهند.',
-          'عاصمتها كاتماندو، وتقع فيها قمة إيفرست.'
-        ],
-        answer: 'نيبال',
-        options: ['بوتان', 'التبت', 'نيبال', 'منغوليا'],
-        fact: 'علم نيبال يتكون من مثلثين متراكبين يمثلان جبال الهيمالايا.'
-      },
-
-      // --- PROPHETS ---
-      {
-        id: 'p1-1', cat: 'prophets', level: 1,
-        hints: [
-          'كان لقومه مهارة عظيمة في نحت الجبال واتخاذ البيوت منها.',
-          'أمرهم الله ألا يمسّوا آية أُرسلت إليهم بسوء، لكنهم عَقَروها.',
-          'يُعرف قومه باسم "ثمود" في شمال غرب الجزيرة العربية.',
-          'معجزته كانت ناقة خرجت من صخرة صمّاء.'
-        ],
-        answer: 'صالح عليه السلام',
-        options: ['هود عليه السلام', 'صالح عليه السلام', 'شعيب عليه السلام', 'لوط عليه السلام'],
-        fact: 'لا تزال آثار مدائن صالح (الحِجر) قائمة اليوم في منطقة العُلا بالمملكة العربية السعودية.'
-      },
-      {
-        id: 'p1-2', cat: 'prophets', level: 1,
-        hints: [
-          'دعا قومه إلى عبادة الله تسعمائة وخمسين عاماً.',
-          'أوحى الله إليه بصناعة سفينة عظيمة وسط اليابسة.',
-          'حمل في السفينة من كل زوجين اثنين عند مجيء الطوفان.',
-          'يُلقب بأبي البشر الثاني، وهو أول الرسل.'
-        ],
-        answer: 'نوح عليه السلام',
-        options: ['آدم عليه السلام', 'إدريس عليه السلام', 'نوح عليه السلام', 'إبراهيم عليه السلام'],
-        fact: 'يُعد سيدنا نوح عليه السلام أول أولي العزم من الرسل.'
-      },
-      {
-        id: 'p2-1', cat: 'prophets', level: 2,
-        hints: [
-          'أتاه الله فصاحة عظيمة في اللسان، وكان يعمل في رعي الغنم.',
-          'كان قومه يطففون المكيال والميزان ويأكلون أموال الناس بالباطل.',
-          'أُرسل إلى أهل مدين وأصحاب الأيكة.',
-          'لُقّب بـ "خطيب الأنبياء".'
-        ],
-        answer: 'شعيب عليه السلام',
-        options: ['شعيب عليه السلام', 'إلياس عليه السلام', 'زكريا عليه السلام', 'يونس عليه السلام'],
-        fact: 'أُطلق عليه خطيب الأنبياء لحُسن مراجعته لقومه وفصاحة حجته.'
-      },
-      {
-        id: 'p3-1', cat: 'prophets', level: 3,
-        hints: [
-          'يُقال إنه أول من خطّ بالقلم وخاط الثياب ولبسها.',
-          'أثنى الله عليه في القرآن بأنه كان "صديقاً نبياً".',
-          'ذُكر اسمه في القرآن مرتين في سورتي مريم والأنبياء.',
-          'قال تعالى عنه: "ورفعناه مكاناً علياً".'
-        ],
-        answer: 'إدريس عليه السلام',
-        options: ['شيث عليه السلام', 'إدريس عليه السلام', 'ذو الكفل عليه السلام', 'اليسع عليه السلام'],
-        fact: 'هو ثاني الأنبياء بعد آدم عليه السلام وفق كثير من كتب التفسير والتاريخ.'
-      },
-
-      // --- COMPANIONS ---
-      {
-        id: 'co1-1', cat: 'companions', level: 1,
-        hints: [
-          'كان أول من آمن بالنبي ﷺ من الرجال الأحرار.',
-          'صاحب النبي ﷺ في رحلة الهجرة من مكة إلى المدينة.',
-          'لُقّب بـ "الصديق" لتصديقه النبي في حادثة الإسراء والمعراج.',
-          'هو أول الخلفاء الراشدين.'
-        ],
-        answer: 'أبو بكر الصديق',
-        options: ['عمر بن الخطاب', 'أبو بكر الصديق', 'عثمان بن عفان', 'علي بن أبي طالب'],
-        fact: 'في عهده جُمع القرآن الكريم لأول مرة في مصحف واحد.'
-      },
-      {
-        id: 'co1-2', cat: 'companions', level: 1,
-        hints: [
-          'لُقّب بـ "الفاروق" لأن الله فرّق بإسلامه بين الحق والباطل.',
-          'هو أول من أرّخ بالتاريخ الهجري وأنشأ الدواوين.',
-          'فتح في عهده بيت المقدس وبلاد الشام ومصر وفارس.',
-          'هو ثاني الخلفاء الراشدين.'
-        ],
-        answer: 'عمر بن الخطاب',
-        options: ['عمر بن الخطاب', 'أبو عبيدة بن الجراح', 'خالد بن الوليد', 'سعد بن أبي وقاص'],
-        fact: 'يُعد نظام الحسبة والشرطة والبريد المنظم من إنجازات عصره الإدارية.'
-      },
-      {
-        id: 'co2-1', cat: 'companions', level: 2,
-        hints: [
-          'وُلد في جوف الكعبة وفق روايات تاريخية مشهورة.',
-          'كان أول من أسلم من الصبيان وفدى النبي ﷺ في فراشه ليلة الهجرة.',
-          'زوج ابنة النبي ﷺ فاطمة الزهراء، وأبو الحسن والحسين.',
-          'رابع الخلفاء الراشدين.'
-        ],
-        answer: 'علي بن أبي طالب',
-        options: ['عثمان بن عفان', 'علي بن أبي طالب', 'الزبير بن العوام', 'طلحة بن عبيد الله'],
-        fact: 'قال له النبي ﷺ يوم خيبر: لأعطين الراية رجلاً يحب الله ورسوله ويحبه الله ورسوله.'
-      },
-      {
-        id: 'co3-1', cat: 'companions', level: 3,
-        hints: [
-          'أرسله النبي ﷺ ليعلم أهل المدينة القرآن قبل الهجرة.',
-          'لُقّب بـ "أول سفير في الإسلام".',
-          'كان من أنعم شباب قريش عيشاً وأعطرهم قبل إسلامه.',
-          'حمل راية المهاجرين في غزوة أحد واستُشهد فيها.'
-        ],
-        answer: 'مصعب بن عمير',
-        options: ['معاذ بن جبل', 'مصعب بن عمير', 'أبو ذر الغفاري', 'سلمان الفارسي'],
-        fact: 'أسلم على يديه في المدينة أسيد بن حضير وسعد بن معاذ رضي الله عنهما.'
-      },
-
-      // --- ANIMALS ---
-      {
-        id: 'a1-1', cat: 'animals', level: 1,
-        hints: [
-          'يستطيع تدوير رأسه بزاوية تصل إلى 270 درجة تقريباً.',
-          'يطير بصمت تام بفضل تصميم خاص في حواف ريشه.',
-          'يُضرب به المثل في السهر، وغالباً ما ينشط ليلاً.',
-          'طائر جارح يتميز بعينين كبيرتين جداً ومواجهتين للأمام.'
-        ],
-        answer: 'البومة',
-        options: ['الصقر', 'البومة', 'النسر', 'الغراب'],
-        fact: 'تستطيع بعض أنواع البوم سماع صوت فأر يتحرك تحت طبقة كثيفة من الثلج.'
-      },
-      {
-        id: 'a1-2', cat: 'animals', level: 1,
-        hints: [
-          'يُعد أسرع حيوان بري على وجه الأرض في المسافات القصيرة.',
-          'تساعده خطوط سوداء تحت عينيه على تقليل وهج الشمس أثناء الصيد.',
-          'لا يستطيع سحب مخالبه بالكامل مثل بقية السنوريات.',
-          'يُعرف باسمه الإنجليزي "Cheetah".'
-        ],
-        answer: 'الفهد الصياد',
-        options: ['النمر', 'الأسد', 'الفهد الصياد', 'الذئب'],
-        fact: 'يستطيع الفهد التسارع من 0 إلى 100 كم/ساعة خلال 3 ثوانٍ تقريباً!'
-      },
-      {
-        id: 'a2-1', cat: 'animals', level: 2,
-        hints: [
-          'يمتلك ثلاثة قلوب، ودمه أزرق اللون لاحتوائه على النحاس.',
-          'يُعد من أذكى اللافقاريات البحرية ويستطيع فتح الأغطية الزجاجية.',
-          'يُطلق حبراً داكناً للتمويه والهروب من المفترسات.',
-          'كائن بحري مشهور بأذرعه الثمانية.'
-        ],
-        answer: 'الأخطبوط',
-        options: ['الحبار', 'قنديل البحر', 'الأخطبوط', 'نجم البحر'],
-        fact: 'يوجد نحو ثلثي خلايا الأخطبوط العصبية في أذرعه وليس في دماغه.'
-      },
-      {
-        id: 'a3-1', cat: 'animals', level: 3,
-        hints: [
-          'هو الحيوان الثديي الوحيد الذي يستطيع الطيران الحقيقي المستمر.',
-          'يستخدم صدى الصوت لتحديد المواقع والفرائس في الظلام التام.',
-          'يقضي معظم أوقات راحته معلّقاً بالمقلوب.',
-          'يُطلق عليه أيضاً اسم "الوطواط".'
-        ],
-        answer: 'الخفاش',
-        options: ['السنجاب الطائر', 'الخفاش', 'الليمور', 'البوم'],
-        fact: 'تمثل الخفافيش نحو خُمس جميع أنواع الثدييات المصنفة في العالم.'
-      },
-
-      // --- SCIENCE & INVENTIONS ---
-      {
-        id: 's1-1', cat: 'science', level: 1,
-        hints: [
-          'كان الهدف الأول من اختراعه عام 1876 هو تحسين أجهزة السمع.',
-          'أول جملة نُقلت عبره كانت: "سيد واتسون، تعال إلى هنا".',
-          'ارتبط اسمه بالعالم ألكسندر غراهام بيل.',
-          'الجهاز الذي نستخدمه يومياً للتواصل الصوتي عن بُعد.'
-        ],
-        answer: 'الهاتف',
-        options: ['التلغراف', 'المذياع', 'الهاتف', 'التلفاز'],
-        fact: 'تطورت فكرة الهاتف لاحقاً لتصل إلى الهواتف الذكية التي نلعب عليها الآن.'
-      },
-      {
-        id: 's1-2', cat: 'science', level: 1,
-        hints: [
-          'تُعد المصدر الأساسي للطاقة والضوء في مجموعتنا الشمسية.',
-          'يستغرق ضوءها نحو 8 دقائق و20 ثانية للوصول إلى الأرض.',
-          'تتكون بشكل أساسي من غازي الهيدروجين والهيليوم.',
-          'أقرب نجم إلينا في السماء.'
-        ],
-        answer: 'الشمس',
-        options: ['القمر', 'الشمس', 'المشتري', 'الشعرى اليمانية'],
-        fact: 'يمكن وضع أكثر من 1.3 مليون كوكب بحجم الأرض داخل حجم الشمس.'
-      },
-      {
-        id: 's2-1', cat: 'science', level: 2,
-        hints: [
-          'عالم مسلم وُلد في البصرة وعاش في القاهرة.',
-          'يُعد مؤسس علم البصريات الحديث وله كتاب "المناظر".',
-          'أثبت أن الضوء يدخل العين من الأجسام وليس العكس.',
-          'ابتكر فكرة "القمرة" (الغرفة المظلمة) التي أدت لاختراع الكاميرا.'
-        ],
-        answer: 'ابن الهيثم',
-        options: ['ابن سينا', 'الخوارزمي', 'ابن الهيثم', 'جابر بن حيان'],
-        fact: 'احتفت اليونسكو بعام 2015 كسنة دولية للضوء تقديراً لإنجازات ابن الهيثم.'
-      },
-      {
-        id: 's3-1', cat: 'science', level: 3,
-        hints: [
-          'اكتشفه العالم ألكسندر فليمنغ بالصدفة عام 1928.',
-          'لاحظ أن فطراً أخضر قتل البكتيريا في طبق المختبر.',
-          'أُنقذت بسببه ملايين الأرواح من الالتهابات القاتلة.',
-          'يُعد أول مضاد حيوي فعال في التاريخ.'
-        ],
-        answer: 'البنسلين',
-        options: ['الأنسولين', 'البنسلين', 'الأسبرين', 'الكينين'],
-        fact: 'حصل فليمنغ على جائزة نوبل في الطب عام 1945 بفضل هذا الاكتشاف.'
-      },
-
-      // --- FOOD & DRINKS ---
-      {
-        id: 'f1-1', cat: 'food', level: 1,
-        hints: [
-          'أصلها من بلاد الشام وانتشرت كأكلة فطور وعشاء رئيسية.',
-          'تُصنع بشكل أساسي من البقوليات المهروسة والأعشاب كالبقدونس.',
-          'تُقلى في الزيت الساخن وتكون مقرمشة من الخارج وخضراء من الداخل.',
-          'يُطلق عليها في مصر اسم "الطعمية".'
-        ],
-        answer: 'الفلافل',
-        options: ['الحمص', 'الفلافل', 'الكبة', 'المتبل'],
-        fact: 'تختلف مكونات الفلافل بين مصر (الفول المدشوش) والشام (الحمص).'
-      },
-      {
-        id: 'f1-2', cat: 'food', level: 1,
-        hints: [
-          'تُعد من أشهر الأطباق الخليجية والسعودية في المناسبات.',
-          'مكونها الأساسي هو الأرز طويل الحبة المطهو مع مرق اللحم أو الدجاج.',
-          'تُعطى نكهتها المميزة بالهيل والقرنفل والليمون الأسود (اللومي).',
-          'تُزين بالزبيب والمكسرات وتُعرف باسم "الكبسة".'
-        ],
-        answer: 'الكبسة',
-        options: ['المقلوبة', 'المنسف', 'الكبسة', 'البرياني'],
-        fact: 'الكبسة تُصنف كواحدة من أشهر الأطباق التراثية في شبه الجزيرة العربية.'
-      },
-      {
-        id: 'f2-1', cat: 'food', level: 2,
-        hints: [
-          'حلوى عربية تقليدية ترتبط ارتباطاً وثيقاً بشهر رمضان المبارك.',
-          'تُحضر من عجينة رفيعة شبيهة بالشعر أو الشعيرية الدقيقة.',
-          'تُحشى عادةً بالجبن الحلو أو القشطة وتُسقى بالشيرة (القطر).',
-          'تشتهر بها مدينة نابلس في فلسطين.'
-        ],
-        answer: 'الكنافة',
-        options: ['البقلاوة', 'الكنافة', 'القطايف', 'اللقيمات'],
-        fact: 'تُعد الكنافة النابلسية واحدة من أشهر الحلويات الشرقية حول العالم.'
-      },
-      {
-        id: 'f3-1', cat: 'food', level: 3,
-        hints: [
-          'مشروب ساخن يُستخرج من حبوب محمصة لنبتة استوائية.',
-          'بدأ استخدامه وانتشاره عالمياً من اليمن في القرن الخامس عشر.',
-          'تُعد من أبرز رموز الضيافة العربية الأصيلة مع التمر.',
-          'في السعودية تُحضر بلون ذهبي مائل للأخضر مع الهيل والزعفران.'
-        ],
-        answer: 'القهوة العربية',
-        options: ['الشاي الأخضر', 'القهوة العربية', 'المتة', 'السحلب'],
-        fact: 'أُدرجت القهوة العربية رمزاً للكرم والضيافة في قائمة التراث الثقافي لليونسكو.'
-      }
-    ];
-
-    /*************************************************************************
-     * 4. State & Persistence (localStorage)
-     *************************************************************************/
-    function loadCustomQuestions() {
-      try {
-        return JSON.parse(localStorage.getItem('talmeeh_custom_qs') || '[]');
-      } catch { return []; }
-    }
-
-    function saveCustomQuestions(list) {
-      localStorage.setItem('talmeeh_custom_qs', JSON.stringify(list));
-    }
-
-    function getAllQuestions() {
-      return [...BASE_QUESTIONS, ...loadCustomQuestions()];
-    }
-
-    function loadProgress() {
-      try {
-        return JSON.parse(localStorage.getItem('talmeeh_progress') || '{}');
-      } catch { return {}; }
-    }
-
-    function saveProgress(prog) {
-      localStorage.setItem('talmeeh_progress', JSON.stringify(prog));
-    }
-
-    function getCatLevelStats(catId, level) {
-      const prog = loadProgress();
-      const key = `${catId}_L${level}`;
-      return prog[key] || { solvedIds: [], points: 0 };
-    }
-
-    function isLevelUnlocked(catId, level) {
-      if (level === 1) return true;
-      const prev = getCatLevelStats(catId, level - 1);
-      const prevTotal = getAllQuestions().filter(q => q.cat === catId && q.level === level - 1).length;
-      return prev.points >= LEVEL_META[level].unlockPts || (prevTotal > 0 && prev.solvedIds.length >= prevTotal);
-    }
-
-    let state = {
-      view: 'home', // home | levels | game | scores
-      mode: 'solo', // solo | family
-      answerMode: 'mcq', // mcq | host (self-check)
-      activeCat: null,
-      activeLevel: 1,
-      queue: [],
-      currentIndex: 0,
-      revealedHints: 1, // 1..4
-      answered: false,
-      roundScore: 0,
-      teams: [{ name: 'الفريق الأول', score: 0 }, { name: 'الفريق الثاني', score: 0 }],
-      currentTeamIdx: 0
-    };
-
-    /*************************************************************************
-     * 5. Helper UI Functions
-     *************************************************************************/
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0', 'pointer-events-none');
-      el.classList.add('opacity-100');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        el.classList.add('opacity-0', 'pointer-events-none');
-        el.classList.remove('opacity-100');
-      }, 2600);
-    }
-
-    function openModal(id) {
-      sfxTap();
-      const m = document.getElementById(id);
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-    }
-
-    function closeModal(id) {
-      const m = document.getElementById(id);
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function fireConfetti() {
-      const colors = ['#0f766e', '#14b8a6', '#fbbf24', '#f59e0b', '#ec4899', '#6366f1'];
-      for (let i = 0; i < 24; i++) {
-        const piece = document.createElement('div');
-        piece.className = 'confetti-piece';
-        piece.style.left = Math.random() * 100 + 'vw';
-        piece.style.top = '-10px';
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.animationDuration = (1 + Math.random() * 0.9) + 's';
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 2000);
-      }
-    }
-
-    function updateNavActive(name) {
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const active = btn.dataset.nav === name;
-        btn.classList.toggle('text-brand-700', active);
-        btn.classList.toggle('bg-brand-50', active);
-        btn.classList.toggle('text-slate-600', !active);
-      });
-    }
-
-    /*************************************************************************
-     * 6. Views Rendering
-     *************************************************************************/
-    function goHome() {
-      sfxTap();
-      state.view = 'home';
-      updateNavActive('home');
-      render();
-    }
-
-    function showScoreboardView() {
-      sfxTap();
-      state.view = 'scores';
-      updateNavActive('scores');
-      render();
-    }
-
-    function openCategory(catId) {
-      sfxTap();
-      state.activeCat = catId;
-      state.view = 'levels';
-      updateNavActive('home');
-      render();
-    }
-
-    function setMode(mode) {
-      sfxTap();
-      if (mode === 'family') {
-        openFamilyModal();
-      } else {
-        state.mode = 'solo';
-        state.answerMode = 'mcq';
-        render();
-      }
-    }
-
-    function openFamilyModal() {
-      const container = document.getElementById('family-teams-inputs');
-      container.innerHTML = state.teams.map((t, i) => `
-        <div class="flex items-center gap-2">
-          <input type="text" value="${t.name}" placeholder="اسم الفريق ${i+1}" class="team-name-input flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400"/>
-          ${i >= 2 ? `<button type="button" onclick="this.parentElement.remove()" class="p-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold">✕</button>` : ''}
-        </div>
-      `).join('');
-      openModal('modal-family');
-    }
-
-    function addFamilyTeamInput() {
-      const container = document.getElementById('family-teams-inputs');
-      const idx = container.children.length + 1;
-      const div = document.createElement('div');
-      div.className = 'flex items-center gap-2';
-      div.innerHTML = `
-        <input type="text" value="الفريق ${idx}" placeholder="اسم الفريق ${idx}" class="team-name-input flex-1 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400"/>
-        <button type="button" onclick="this.parentElement.remove()" class="p-2.5 rounded-xl bg-rose-50 text-rose-600 font-bold">✕</button>
-      `;
-      container.appendChild(div);
-    }
-
-    function confirmFamilyMode() {
-      const inputs = [...document.querySelectorAll('.team-name-input')];
-      state.teams = inputs
-        .map((inp, i) => ({ name: inp.value.trim() || `الفريق ${i+1}`, score: 0 }))
-        .filter(Boolean);
-      state.mode = 'family';
-      state.answerMode = 'host';
-      state.currentTeamIdx = 0;
-      closeModal('modal-family');
-      showToast('تم تفعيل وضع التحدي العائلي! اختر فئة للبدء');
-      render();
-    }
-
-    function startLevel(catId, level) {
-      if (!isLevelUnlocked(catId, level)) {
-        sfxWrong();
-        showToast(`اجمع ${LEVEL_META[level].unlockPts} نقاط في المستوى السابق لفتح هذا المستوى`);
-        return;
-      }
-      const allQs = getAllQuestions().filter(q => q.cat === catId && q.level === level);
-      if (allQs.length === 0) {
-        showToast('لا توجد أسئلة في هذا المستوى بعد. يمكنك إضافة سؤال جديد!');
-        return;
-      }
-      sfxTap();
-      state.activeCat = catId;
-      state.activeLevel = level;
-      state.queue = allQs;
-      state.currentIndex = 0;
-      state.revealedHints = 1;
-      state.answered = false;
-      state.roundScore = 0;
-      state.view = 'game';
-      render();
-    }
-
-    function revealNextHint() {
-      if (state.revealedHints < 4 && !state.answered) {
-        state.revealedHints++;
-        sfxHint();
-        render();
-      }
-    }
-
-    function toggleAnswerMode() {
-      sfxTap();
-      state.answerMode = state.answerMode === 'mcq' ? 'host' : 'mcq';
-      render();
-    }
-
-    function recordSolvedQuestion(q, pts) {
-      const prog = loadProgress();
-      const key = `${q.cat}_L${q.level}`;
-      const entry = prog[key] || { solvedIds: [], points: 0 };
-      if (!entry.solvedIds.includes(q.id)) {
-        entry.solvedIds.push(q.id);
-      }
-      entry.points += pts;
-      prog[key] = entry;
-      saveProgress(prog);
-    }
-
-    function submitMcqAnswer(selected) {
-      if (state.answered) return;
-      const q = state.queue[state.currentIndex];
-      const pts = 5 - state.revealedHints; // 4, 3, 2, 1
-      state.answered = true;
-      state.lastCorrect = (selected === q.answer);
-      state.lastSelected = selected;
-
-      if (state.lastCorrect) {
-        sfxCorrect();
-        fireConfetti();
-        state.roundScore += pts;
-        recordSolvedQuestion(q, pts);
-        if (state.mode === 'family') {
-          state.teams[state.currentTeamIdx].score += pts;
-        }
-        showToast(`أحسنت! +${pts} نقاط 🎉`);
-      } else {
-        sfxWrong();
-        state.revealedHints = 4;
-        showToast(`إجابة خاطئة! الإجابة الصحيحة: ${q.answer}`);
-      }
-      render();
-    }
-
-    function hostAwardPoints(gotIt) {
-      if (state.answered) return;
-      const q = state.queue[state.currentIndex];
-      const pts = 5 - state.revealedHints;
-      state.answered = true;
-      state.lastCorrect = gotIt;
-      state.revealedHints = 4;
-
-      if (gotIt) {
-        sfxCorrect();
-        fireConfetti();
-        state.roundScore += pts;
-        recordSolvedQuestion(q, pts);
-        if (state.mode === 'family') {
-          state.teams[state.currentTeamIdx].score += pts;
-          showToast(`${state.teams[state.currentTeamIdx].name} حصل على +${pts} نقاط!`);
-        } else {
-          showToast(`أحسنت! +${pts} نقاط 🎉`);
-        }
-      } else {
-        sfxWrong();
-        showToast('لم يُجب أحد بشكل صحيح');
-      }
-      render();
-    }
-
-    function nextQuestion() {
-      sfxTap();
-      if (state.mode === 'family') {
-        state.currentTeamIdx = (state.currentTeamIdx + 1) % state.teams.length;
-      }
-      if (state.currentIndex < state.queue.length - 1) {
-        state.currentIndex++;
-        state.revealedHints = 1;
-        state.answered = false;
-        state.lastSelected = null;
-        render();
-      } else {
-        sfxCorrect();
-        fireConfetti();
-        state.view = 'levels';
-        showToast(`انتهت الجولة! جمعت ${state.roundScore} نقطة`);
-        render();
-      }
-    }
-
-    function openAddQuestionModal() {
-      const select = document.getElementById('aq-cat');
-      select.innerHTML = CATEGORIES.map(c => `<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
-      if (state.activeCat) select.value = state.activeCat;
-      openModal('modal-add-q');
-    }
-
-    function handleSaveCustomQuestion(e) {
-      e.preventDefault();
-      const cat = document.getElementById('aq-cat').value;
-      const level = parseInt(document.getElementById('aq-lvl').value, 10);
-      const hints = [
-        document.getElementById('aq-h1').value.trim(),
-        document.getElementById('aq-h2').value.trim(),
-        document.getElementById('aq-h3').value.trim(),
-        document.getElementById('aq-h4').value.trim()
-      ];
-      const answer = document.getElementById('aq-ans').value.trim();
-      const fact = document.getElementById('aq-fact').value.trim();
-
-      const custom = loadCustomQuestions();
-      custom.push({
-        id: 'custom_' + Date.now(),
-        cat,
-        level,
-        hints,
-        answer,
-        options: null,
-        fact: fact || 'سؤال مضاف من قِبلك.'
-      });
-      saveCustomQuestions(custom);
-      e.target.reset();
-      closeModal('modal-add-q');
-      sfxCorrect();
-      showToast('تم حفظ السؤال بنجاح وإضافته إلى الفئة!');
-      render();
-    }
-
-    function renderHome() {
-      const allQs = getAllQuestions();
-      const prog = loadProgress();
-      let totalPts = 0;
-      Object.values(prog).forEach(v => totalPts += (v.points || 0));
-
-      return `
-        <!-- Mode Selector -->
-        <section class="mb-5">
-          <div class="glass-card rounded-3xl p-4 border border-teal-100">
-            <div class="flex items-center justify-between mb-3">
-              <div>
-                <h2 class="text-base font-extrabold text-slate-800">اختر وضع اللعب</h2>
-                <p class="text-xs text-slate-500">4 نقاط للتلميح الأول ← نقطة واحدة للرابع</p>
-              </div>
-              <div class="px-3 py-1.5 rounded-2xl bg-amber-100 text-amber-800 text-xs font-extrabold">
-                ⭐ ${totalPts} نقطة
-              </div>
-            </div>
-            <div class="grid grid-cols-2 gap-2.5">
-              <button onclick="setMode('solo')" class="p-3 rounded-2xl border-2 text-right transition active:scale-95 ${state.mode === 'solo' ? 'border-brand-600 bg-brand-50 text-brand-900 shadow-sm' : 'border-slate-200 bg-white text-slate-600'}">
-                <div class="text-xl mb-1">🎯</div>
-                <div class="text-sm font-extrabold">رحلة المستويات</div>
-                <div class="text-[11px] opacity-80">تحدي فردي متدرج</div>
-              </button>
-              <button onclick="setMode('family')" class="p-3 rounded-2xl border-2 text-right transition active:scale-95 ${state.mode === 'family' ? 'border-amber-500 bg-amber-50 text-amber-900 shadow-sm' : 'border-slate-200 bg-white text-slate-600'}">
-                <div class="text-xl mb-1">👨‍👩‍👧‍👦</div>
-                <div class="text-sm font-extrabold">التحدي العائلي</div>
-                <div class="text-[11px] opacity-80">فرق وتمرير الهاتف</div>
-              </button>
-            </div>
-            ${state.mode === 'family' ? `
-              <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  ${state.teams.map(t => `<span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">${t.name}: ${t.score}</span>`).join('')}
-                </div>
-                <button onclick="openFamilyModal()" class="text-xs font-bold text-brand-700 underline">تعديل الفرق</button>
-              </div>
-            ` : ''}
-          </div>
-        </section>
-
-        <!-- Categories Grid -->
-        <section>
-          <div class="flex items-center justify-between mb-3 px-1">
-            <h2 class="text-base font-extrabold text-slate-800">الفئات (60 سؤالاً / 3 مستويات لكل فئة)</h2>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            ${CATEGORIES.map(cat => {
-              const catQs = allQs.filter(q => q.cat === cat.id).length;
-              const solvedCount = [1,2,3].reduce((acc, l) => acc + getCatLevelStats(cat.id, l).solvedIds.length, 0);
-              const pct = Math.min(100, Math.round((solvedCount / 60) * 100));
-              return `
-                <button onclick="openCategory('${cat.id}')" class="glass-card rounded-3xl p-4 text-right border border-white hover:border-brand-200 active:scale-[0.98] transition flex flex-col justify-between min-h-[140px]">
-                  <div class="flex items-start justify-between w-full mb-2">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${cat.color} text-white flex items-center justify-center text-2xl shadow-md">
-                      ${cat.icon}
-                    </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${catQs} متاح / 60</span>
-                  </div>
-                  <div>
-                    <h3 class="text-sm font-extrabold text-slate-800 mb-1.5">${cat.name}</h3>
-                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div class="h-full bg-gradient-to-l ${cat.color} rounded-full transition-all" style="width:${pct}%"></div>
-                    </div>
-                    <div class="text-[10px] text-slate-500 mt-1 font-medium">الإنجاز: ${solvedCount} / 60 سؤالاً</div>
-                  </div>
-                </button>
-              `;
-            }).join('')}
-          </div>
-        </section>
-      `;
-    }
-
-    function renderLevels() {
-      const cat = CATEGORIES.find(c => c.id === state.activeCat);
-      const allQs = getAllQuestions().filter(q => q.cat === cat.id);
-
-      return `
-        <div class="mb-4 flex items-center justify-between">
-          <button onclick="goHome()" class="px-3.5 py-2 rounded-2xl bg-white border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95">
-            → الرجوع للفئات
-          </button>
-          <span class="text-xs font-bold text-slate-500">${state.mode === 'family' ? 'وضع التحدي العائلي' : 'رحلة المستويات'}</span>
-        </div>
-
-        <div class="rounded-3xl p-5 text-white bg-gradient-to-br ${cat.color} shadow-lg mb-5 flex items-center justify-between">
-          <div>
-            <h2 class="text-2xl font-black mb-1">${cat.name}</h2>
-            <p class="text-xs text-white/85">مقسمة إلى 3 مستويات متدرجة الصعوبة (20 سؤالاً لكل مستوى)</p>
-          </div>
-          <div class="text-4xl">${cat.icon}</div>
-        </div>
-
-        <div class="space-y-3">
-          ${[1,2,3].map(lvl => {
-            const meta = LEVEL_META[lvl];
-            const unlocked = isLevelUnlocked(cat.id, lvl);
-            const lvlQs = allQs.filter(q => q.level === lvl).length;
-            const stats = getCatLevelStats(cat.id, lvl);
-            const pct = Math.min(100, Math.round((stats.solvedIds.length / 20) * 100));
-
-            return `
-              <div onclick="startLevel('${cat.id}', ${lvl})" class="glass-card rounded-3xl p-4 border ${unlocked ? 'border-white cursor-pointer active:scale-[0.98]' : 'border-slate-200 opacity-75'} transition">
-                <div class="flex items-center justify-between mb-2">
-                  <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-2xl flex items-center justify-center font-black text-lg ${unlocked ? 'bg-brand-100 text-brand-700' : 'bg-slate-200 text-slate-500'}">
-                      ${unlocked ? lvl : '🔒'}
-                    </div>
-                    <div>
-                      <h3 class="font-extrabold text-slate-800 text-sm">${meta.name}</h3>
-                      <p class="text-[11px] text-slate-500">${lvlQs} أسئلة مدمجة حالياً • الهدف 20 سؤالاً</p>
-                    </div>
-                  </div>
-                  <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold ${meta.badge}">
-                    ${stats.points} نقطة
-                  </span>
-                </div>
-                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-1.5">
-                  <div class="h-full bg-brand-600 rounded-full transition-all" style="width:${pct}%"></div>
-                </div>
-                <div class="flex items-center justify-between text-[11px] font-bold">
-                  <span class="text-slate-500">${meta.short}: ${stats.solvedIds.length}/20</span>
-                  <span class="${unlocked ? 'text-brand-700' : 'text-slate-400'}">
-                    ${unlocked ? 'ابدأ اللعب ←' : `مغلق (يتطلب ${meta.unlockPts} نقاط في المستوى السابق)`}
-                  </span>
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-
-        <button onclick="openAddQuestionModal()" class="w-full mt-5 py-3.5 rounded-2xl border-2 border-dashed border-brand-400 text-brand-700 font-extrabold text-sm hover:bg-brand-50 transition">
-          + إضافة سؤال جديد لهذه الفئة (للوصول إلى 60)
-        </button>
-      `;
-    }
-
-    function renderGame() {
-      const cat = CATEGORIES.find(c => c.id === state.activeCat);
-      const q = state.queue[state.currentIndex];
-      const currentPts = 5 - state.revealedHints;
-      const showMcq = state.answerMode === 'mcq' && Array.isArray(q.options) && q.options.length > 0;
-      const activeTeam = state.mode === 'family' ? state.teams[state.currentTeamIdx] : null;
-
-      return `
-        <!-- Game Top Bar -->
-        <div class="flex items-center justify-between mb-3 gap-2">
-          <button onclick="openCategory('${cat.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
-            → خروج
-          </button>
-          <div class="text-center">
-            <div class="text-xs font-extrabold text-slate-800">${cat.icon} ${cat.name} • مستوى ${state.activeLevel}</div>
-            <div class="text-[11px] text-slate-500">سؤال ${state.currentIndex + 1} من ${state.queue.length}</div>
-          </div>
-          <button onclick="toggleAnswerMode()" class="px-3 py-1.5 rounded-xl bg-brand-50 border border-brand-200 text-[11px] font-bold text-brand-800">
-            ${showMcq ? 'وضع التحكيم' : 'خيارات'}
-          </button>
-        </div>
-
-        ${activeTeam ? `
-          <div class="mb-3 px-4 py-2.5 rounded-2xl bg-amber-100 border border-amber-200 flex items-center justify-between text-xs font-extrabold text-amber-950">
-            <span>🎤 دور: ${activeTeam.name}</span>
-            <span>النقاط: ${activeTeam.score}</span>
-          </div>
-        ` : ''}
-
-        <!-- Points Meter -->
-        <div class="glass-card rounded-3xl p-4 mb-4 border border-white">
-          <div class="flex items-center justify-between mb-3">
-            <span class="text-xs font-bold text-slate-500">قيمة السؤال الحالية</span>
-            <span class="px-3 py-1 rounded-full bg-amber-400 text-teal-950 text-xs font-black shadow-sm">
-              ${currentPts} ${currentPts === 1 ? 'نقطة' : currentPts === 2 ? 'نقطتان' : 'نقاط'}
-            </span>
-          </div>
-          <div class="grid grid-cols-4 gap-1.5 mb-4">
-            ${[4,3,2,1].map((p, idx) => {
-              const revealed = idx < state.revealedHints;
-              const isCurrent = idx === state.revealedHints - 1;
-              return `
-                <div class="py-1.5 rounded-xl text-center text-[11px] font-extrabold transition ${isCurrent ? 'bg-brand-700 text-white shadow' : revealed ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-400'}">
-                  ${p} ن
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <!-- Hints Stack -->
-          <div class="space-y-2.5">
-            ${q.hints.slice(0, state.revealedHints).map((h, i) => `
-              <div class="hint-enter p-3.5 rounded-2xl bg-cream border border-amber-200/70">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-extrabold text-brand-700">التلميح ${i+1}</span>
-                  <span class="text-[10px] font-bold text-amber-700">${4 - i} نقاط</span>
-                </div>
-                <p class="text-sm font-bold text-slate-800 leading-relaxed">${h}</p>
-              </div>
-            `).join('')}
-          </div>
-
-          <!-- Next Hint Button -->
-          ${(!state.answered && state.revealedHints < 4) ? `
-            <button onclick="revealNextHint()" class="w-full mt-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-extrabold text-sm transition flex items-center justify-center gap-2 active:scale-95">
-              <span>إظهار التلميح التالي (${4 - state.revealedHints} نقاط)</span>
-              <span>↓</span>
-            </button>
-          ` : ''}
-        </div>
-
-        <!-- Answer Area -->
-        ${state.answered ? `
-          <div class="glass-card rounded-3xl p-5 border-2 ${state.lastCorrect ? 'border-emerald-400 bg-emerald-50/70 pulse-win' : 'border-rose-300 bg-rose-50/60'} text-center mb-4">
-            <div class="text-xs font-bold mb-1 ${state.lastCorrect ? 'text-emerald-700' : 'text-rose-700'}">
-              ${state.lastCorrect ? 'إجابة صحيحة! أحسنت 🎉' : 'الإجابة الصحيحة هي:'}
-            </div>
-            <div class="text-2xl font-black text-slate-900 mb-2">${q.answer}</div>
-            ${q.fact ? `<p class="text-xs text-slate-600 bg-white/80 rounded-2xl p-3 mb-4 leading-relaxed">💡 ${q.fact}</p>` : ''}
-            <button onclick="nextQuestion()" class="w-full py-3.5 rounded-2xl bg-brand-700 text-white font-extrabold text-sm shadow-lg hover:bg-brand-800 active:scale-95 transition">
-              ${state.currentIndex < state.queue.length - 1 ? 'السؤال التالي ←' : 'إنهاء الجولة والعودة للمستويات'}
-            </button>
-          </div>
-        ` : showMcq ? `
-          <div class="grid grid-cols-2 gap-2.5">
-            ${q.options.map(opt => `
-              <button onclick="submitMcqAnswer('${opt.replace(/'/g, "\\'")}')" class="p-3.5 rounded-2xl bg-white border-2 border-slate-200 hover:border-brand-500 text-slate-800 font-extrabold text-sm shadow-sm active:scale-95 transition">
-                ${opt}
-              </button>
-            `).join('')}
-          </div>
-        ` : `
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="hostAwardPoints(true)" class="py-3.5 rounded-2xl bg-emerald-600 text-white font-extrabold text-sm shadow hover:bg-emerald-700 active:scale-95 transition">
-              ✓ أجاب صح! (+${currentPts})
-            </button>
-            <button onclick="hostAwardPoints(false)" class="py-3.5 rounded-2xl bg-rose-500 text-white font-extrabold text-sm shadow hover:bg-rose-600 active:scale-95 transition">
-              كشف الإجابة (0)
-            </button>
-          </div>
-        `}
-      `;
-    }
-
-    function renderScores() {
-      const prog = loadProgress();
-      let grandTotal = 0;
-      const rows = CATEGORIES.map(cat => {
-        let catPts = 0, catSolved = 0;
-        [1,2,3].forEach(l => {
-          const s = getCatLevelStats(cat.id, l);
-          catPts += s.points;
-          catSolved += s.solvedIds.length;
-        });
-        grandTotal += catPts;
-        return { cat, catPts, catSolved };
-      });
-
-      return `
-        <div class="rounded-3xl p-5 bg-gradient-to-br from-brand-700 to-teal-900 text-white shadow-lg mb-5 text-center">
-          <div class="text-xs text-teal-100 font-bold mb-1">إجمالي نقاطك المحفوظة</div>
-          <div class="text-4xl font-black mb-1">${grandTotal}</div>
-          <div class="text-xs text-teal-100">عدد الأسئلة المضافة يدوياً: ${loadCustomQuestions().length}</div>
-        </div>
-
-        <div class="space-y-3 mb-5">
-          ${rows.map(r => `
-            <div class="glass-card rounded-2xl p-4 flex items-center justify-between border border-white">
-              <div class="flex items-center gap-3">
-                <div class="text-2xl">${r.cat.icon}</div>
-                <div>
-                  <div class="font-extrabold text-slate-800 text-sm">${r.cat.name}</div>
-                  <div class="text-[11px] text-slate-500">الإنجاز: ${r.catSolved} / 60 سؤالاً</div>
-                </div>
-              </div>
-              <div class="px-3 py-1 rounded-xl bg-amber-100 text-amber-900 text-xs font-black">${r.catPts} ن</div>
-            </div>
-          `).join('')}
-        </div>
-
-        <button onclick="if(state.view==='scores'){localStorage.removeItem('talmeeh_progress');showToast('تم تصفير سجل التقدم');render();}" class="w-full py-3 rounded-2xl bg-rose-50 text-rose-700 font-bold text-xs border border-rose-200 hover:bg-rose-100 transition">
-          إعادة تصفير نقاط التقدم
-        </button>
-      `;
-    }
-
-    function render() {
-      const app = document.getElementById('app');
-      if (state.view === 'home') app.innerHTML = renderHome();
-      else if (state.view === 'levels') app.innerHTML = renderLevels();
-      else if (state.view === 'game') app.innerHTML = renderGame();
-      else if (state.view === 'scores') app.innerHTML = renderScores();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      updateSoundIcon();
-      updateNavActive('home');
-      render();
-    });
-  </script>
+  <script src="./questions.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>
